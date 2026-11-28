@@ -399,7 +399,7 @@ bool land = Depth < comp;
 
 vec4 fragpos = gbufferProjectionInverse * (vec4(texcoord,Depth,1.0) * 2.0 - 1.0);
 fragpos /= fragpos.w;
-float skyBoxFactor = moonVisibility*sqrt(max(dot(upVec,normalize(fragpos.xyz))*0.24+0.01,0.0));
+float skyBoxFactor = max(sunVisibility, moonVisibility)*sqrt(max(dot(upVec,normalize(fragpos.xyz))*0.24+0.01,0.0));
 
 float cosT = dot(fragpos.xyz,upVec);
 vec3 fogColor = getSkyColor(fragpos.xyz);
