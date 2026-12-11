@@ -4,3 +4,5 @@ integrater.py
 txt-out
 *.png
 /Reference/*
+.*
+patches/*

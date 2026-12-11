@@ -151,7 +151,7 @@ void main() {
 	vec3 worldpos = position.xyz + cameraPosition;
 	bool istopv = gl_MultiTexCoord0.t < mc_midTexCoord.t;
 
-	// compute lightmap-based torch value early so we can fallback to it for emissive detection
+	// compute lightmap-based torch value for the ambient torch term below
 	vec2 lmcoord = (gl_TextureMatrix[1] * gl_MultiTexCoord1).xy;
 	float modlmap = 16.0 - lmcoord.s * 15.7;
 	float torch_lightmap = max(0.75/(modlmap*modlmap)-0.00315,0.0);
@@ -167,13 +167,14 @@ void main() {
 	bool wavy3 = mc_Entity.x >= 0.0 && id3.x*id3.y*id3.z == 0.0;
 	#endif
 
-	vec4 idtest = vec4(50.0,62.0,76.0,89.0)-mc_Entity.x;
-	// keep original ID-based detection, but also treat any sufficiently strong lightmap as emissive
-	bool emissive = (idtest.x*idtest.y*idtest.z*idtest.w == 0.0) || (torch_lightmap > 0.02);
-
-	idtest = vec4(141.0,142.0,175.0,106.0)-mc_Entity.x;
+	// Light sources behave like 1.7.1: no fullbright albedo and no lighting
+	// override, their glow comes purely from the torch term in ambientNdotL.
+	// The old fullbright path (emissive ? vec4(1.0)) replaced gl_Color, which
+	// carries the biome tint and AO - its lightmap fallback (blocklight >= 10)
+	// washed out a whole area around every light source in daylight.
+	vec4 idtest = vec4(141.0,142.0,175.0,106.0)-mc_Entity.x;
 	bool mat = idtest.x*idtest.y*idtest.z*idtest.w == 0.0 || mc_Entity.x == 10001.0;
-	color = (emissive? vec4(1.0) : gl_Color);
+	color = gl_Color;
 
 	#ifdef WAVING_PLANTS
 	if ((istopv && (wavy1 || wavyDoublePlant)) || wavy2 || wavy3) position.xyz += calcMove(worldpos.xyz, 0.0040, 0.0064, 0.0043, 0.0035, 0.0037, 0.0041, vec3(1.0,0.2,1.0), vec3(0.5,0.1,0.5));
